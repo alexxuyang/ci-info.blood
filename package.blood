@@ -1,0 +1,7 @@
+/// CI provider and pull request detection.
+Package {
+    name: "ci_info"
+    version: "0.1.0"
+    src: "src"
+    caps: [.Env]
+}

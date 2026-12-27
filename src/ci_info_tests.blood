@@ -1,0 +1,130 @@
+namespace ci_info
+
+test "local and generic CI do not invent a provider or PR state" {
+    let env: Map<str, str> = Map.new()
+    assert !detect_from(env).is_ci
+    env.insert("CI", "")
+    assert !detect_from(env).is_ci
+    env.insert("BUILD_NUMBER", "42")
+    let info = detect_from(env)
+    assert info.is_ci
+    assert info.id.is_none()
+    assert info.name.is_none()
+    assert info.is_pr.is_none()
+    assert info.providers.is_empty()
+}
+
+test "CI=false overrides even known providers" {
+    let env: Map<str, str> = Map.new()
+    env.insert("GITHUB_ACTIONS", "true")
+    env.insert("CI", "false")
+    let info = detect_from(env)
+    assert !info.is_ci
+    assert !info.matches("GITHUB_ACTIONS")
+    assert info.is_pr.is_none()
+}
+
+test "GitHub Actions distinguishes pull request and push" {
+    let env: Map<str, str> = Map.new()
+    env.insert("GITHUB_ACTIONS", "true")
+    env.insert("GITHUB_EVENT_NAME", "pull_request")
+    let info = detect_from(env)
+    assert info.is_ci
+    assert (info.id ?? "") == "GITHUB_ACTIONS"
+    assert (info.name ?? "") == "GitHub Actions"
+    assert info.is_pr ?? false
+    env.insert("GITHUB_EVENT_NAME", "push")
+    assert !(detect_from(env).is_pr ?? true)
+}
+
+test "Jenkins needs two markers and accepts either PR signal" {
+    let env: Map<str, str> = Map.new()
+    env.insert("JENKINS_URL", "url")
+    assert !detect_from(env).is_ci
+    env.insert("BUILD_ID", "1")
+    env.insert("CHANGE_ID", "8")
+    assert detect_from(env).is_pr ?? false
+}
+
+test "overlapping services retain matches in rule order" {
+    let env: Map<str, str> = Map.new()
+    env.insert("GITHUB_ACTIONS", "true")
+    env.insert("VERCEL", "1")
+    let info = detect_from(env)
+    assert info.matches("GITHUB_ACTIONS")
+    assert info.matches("VERCEL")
+    assert info.providers.len() == 2
+    assert (info.id ?? "") == "VERCEL"
+}
+
+test "Travis missing or false PR marker differs from empty" {
+    let env: Map<str, str> = Map.new()
+    env.insert("TRAVIS", "true")
+    assert !(detect_from(env).is_pr ?? true)
+    env.insert("TRAVIS_PULL_REQUEST", "false")
+    assert !(detect_from(env).is_pr ?? true)
+    env.insert("TRAVIS_PULL_REQUEST", "")
+    assert detect_from(env).is_pr ?? false
+}
+
+test "a known vendor without PR detection returns None" {
+    let env: Map<str, str> = Map.new()
+    env.insert("GITEA_ACTIONS", "true")
+    assert detect_from(env).matches("GITEA_ACTIONS")
+    assert detect_from(env).is_pr.is_none()
+}
+
+test "host lookup agrees with explicit map of recognized keys" {
+    provide { std.sys.SystemEnv } {
+        let env: Map<str, str> = Map.new()
+        for key in ENV_KEYS {
+            if std.sys.Env.var(key) is .Some(v) { env.insert(key.clone(), v.clone()) }
+        }
+        let info = detect()
+        assert info.is_ci == detect_from(env).is_ci
+    }
+}
+
+/// Any additional read is a regression, even if the final result is still false.
+priv layer DisabledOnly: std.sys.Env {
+    fn var(name: str) -> Option<str> {
+        assert name == "CI"
+        .Some("false")
+    }
+    fn var_bytes(_key: str) -> Option<std.bytes.Bytes> { assert false; .None }
+    fn vars_bytes() -> Vec<std.sys.EnvEntryBytes> { assert false; Vec.new() }
+    fn arg(_i: u64) -> Option<str> { .None }
+    fn arg_bytes(_i: u64) -> Option<std.bytes.Bytes> { .None }
+    fn hostname() -> str fails { std.sys.IoError } { "" }
+}
+
+test "disabled detection never reads another key or enumerates the environment" {
+    provide { DisabledOnly } {
+        assert !detect().is_ci
+        assert !detect_bulk().is_ci
+    }
+}
+
+test "different supplied environments are not cached" {
+    let fixed = std.sys.EnvMap.from([("CI", "true"), ("GITLAB_CI", "1"), ("CI_MERGE_REQUEST_ID", "42")])?
+    provide { std.sys.Env.Fixed(move fixed) } {
+        assert detect().is_pr ?? false
+        assert detect_bulk().is_pr ?? false
+    }
+    provide { std.sys.Env.Empty } {
+        assert !detect().is_ci
+        assert !detect_bulk().is_ci
+    }
+}
+
+test "bulk preserves all providers and their precedence" {
+    let fixed = std.sys.EnvMap.from([("GITHUB_ACTIONS", "true"), ("VERCEL", "1"),
+        ("GITHUB_EVENT_NAME", "pull_request"), ("VERCEL_GIT_PULL_REQUEST_ID", "")])?
+    provide { std.sys.Env.Fixed(move fixed) } {
+        let result = detect_bulk()
+        assert result.providers.len() == 2
+        assert result.providers[0] == "GITHUB_ACTIONS"
+        assert result.providers[1] == "VERCEL"
+        assert !(result.is_pr ?? true)
+    }
+}

@@ -1,0 +1,105 @@
+/// Detect CI without reading files, running Git or making network requests.
+namespace ci_info
+
+/// When providers overlap, id, name and is_pr describe the last matching rule.
+/// A generic CI environment can have no known provider.
+pub struct Info {
+    pub is_ci: bool = false
+    pub id: Option<str> = .None
+    pub name: Option<str> = .None
+    pub is_pr: Option<bool> = .None
+    pub providers: Vec<str> = Vec.new()
+}
+
+/// Test any matching provider, including one shadowed by another.
+pub fn Info.matches(info: Info, id: str) -> bool {
+    for candidate in info.providers {
+        if candidate == id { return true }
+    }
+    false
+}
+
+fn record(mut info: Info, id: str, name: str, pr: Option<bool>) {
+    info.providers.push(id.clone())
+    info.is_ci = true
+    info.id = .Some(id.clone())
+    info.name = .Some(name.clone())
+    info.is_pr = pr
+}
+
+fn present(env: Map<str, str>, key: str) -> bool {
+    (env.lookup_str(key) ?? "") != ""
+}
+
+fn equals(env: Map<str, str>, key: str, value: str) -> bool {
+    if env.lookup_str(key) is .Some(actual) { return actual == value }
+    false
+}
+
+fn differs(env: Map<str, str>, key: str, value: str) -> bool {
+    if env.lookup_str(key) is .Some(actual) { return actual != value }
+    false
+}
+
+/// Pure detection on case-sensitive keys. CI=false overrides provider markers.
+pub fn detect_from(env: Map<str, str>) -> Info {
+    let info = Info {}
+    if equals(env, "CI", "false") { return move info }
+    match_providers(env, mut info)
+    if !info.is_ci {
+        for key in GENERIC_KEYS {
+            if present(env, key) { info.is_ci = true; break }
+        }
+    }
+    move info
+}
+
+fn host_differs(key: str, value: str) -> bool needs { std.sys.Env } {
+    if std.sys.Env.var(key) is .Some(actual) { return actual != value }
+    false
+}
+
+/// Read CI first and only query PR markers for providers that actually matched.
+/// The caller controls whether Env is live, an immutable snapshot or a test layer.
+pub fn detect() -> Info needs { std.sys.Env } {
+    let ci = std.sys.Env.var("CI")
+    let info = Info {}
+    if (ci ?? "") == "false" { return move info }
+    match_host(ci, mut info)
+    if info.is_ci { return move info }
+    if (ci ?? "") != "" {
+        info.is_ci = true
+        return move info
+    }
+    for key in GENERIC_KEYS {
+        if key != "CI" && (std.sys.Env.var(key) ?? "") != "" {
+            info.is_ci = true
+            break
+        }
+    }
+    move info
+}
+
+/// Scan a bulk Env listing. Unlike detect(), the supplied layer enumerates all keys.
+/// Use for immutable environments where full enumeration is acceptable.
+pub fn detect_bulk() -> Info needs { std.sys.Env } {
+    let ci = std.sys.Env.var("CI")
+    if (ci ?? "") == "false" { return Info {} }
+    // Respect Windows case-insensitive environment lookup.
+    if std.os.target() is .Windows { return detect() }
+    let entries = std.sys.Env.vars_bytes()
+    let positions = empty_positions()
+    for i in 0..entries.len() {
+        let slot = slot_for(entries[i].key.view_of())
+        if slot < KEY_COUNT && positions[slot] == 0 {
+            // Preserve first-wins even when the first value is invalid UTF-8.
+            positions[slot] = if std.bytes.is_valid_utf8(entries[i].value.view_of()) { i + 1 } else { entries.len() + 1 }
+        }
+    }
+    for i in 0..KEY_COUNT {
+        if positions[i] > entries.len() { positions[i] = 0 }
+    }
+    let info = Info {}
+    match_bulk(entries, positions, mut info)
+    move info
+}

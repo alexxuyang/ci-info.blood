@@ -1,0 +1,60 @@
+namespace speed
+
+fn signature(info: ci_info.Info) -> str {
+    let id = info.id ?? "-"
+    let name = info.name ?? "-"
+    let pr = match info.is_pr { .None => "-", .Some(true) => "true", .Some(false) => "false" }
+    let out = "${info.is_ci}|$id|$name|$pr"
+    for provider in info.providers { out.push("|"); out.push(provider) }
+    move out
+}
+
+// Use the same 16-element sequence of cached results in Node and Blood.
+fn cached() -> Vec<ci_info.Info> {
+    let values: Vec<ci_info.Info> = Vec.new()
+    for i in 0..16u64 {
+        let env: Map<str, str> = Map.new()
+        if i % 3 != 0 { env.insert("GITHUB_ACTIONS", "1") }
+        values.push(ci_info.detect_from(env))
+    }
+    move values
+}
+
+fn batch(mode: u64, n: u64, env: Map<str, str>, pool: Vec<ci_info.Info>, mut last: ci_info.Info, mut sum: u64) -> u64 needs { std.sys.Env } {
+    let start = std.perf.now_ns()
+    if mode == 0 {
+        for i in 0..n { last = ci_info.detect() }
+    } else if mode == 1 {
+        for i in 0..n { last = ci_info.detect_from(env) }
+    } else {
+        for i in 0..n { if pool[i % 16].is_ci { sum += 1 } }
+    }
+    std.perf.now_ns() - start
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.SystemStdio, std.sys.SystemEnv } {
+        let start = std.perf.now_ns()
+        let last = ci_info.detect()
+        let elapsed = std.perf.now_ns() - start
+        let sig = signature(last)
+        std.sys.Stdio.eprintln("first $elapsed $sig")
+        if std.sys.Env.var("BENCH_FULL").is_none() { return 0u8 }
+        let env: Map<str, str> = Map.new()
+        // SNAPSHOT
+        let pool = cached()
+        let modes: u64 = if std.sys.Env.var("BENCH_CACHE").is_some() { 3 } else { 2 }
+        for mode in 0..modes {
+            let n: u64 = 64
+            let sum: u64 = 0
+            while batch(mode, n, env, pool, mut last, mut sum) < 6000000 && n < 67108864 { n *= 2 }
+            for j in 0..7u64 {
+                sum = 0
+                let time = batch(mode, n, env, pool, mut last, mut sum)
+                let result = signature(last)
+                std.sys.Stdio.eprintln("sample $mode $n $time $sum $result")
+            }
+        }
+        0u8
+    }
+}
