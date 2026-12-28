@@ -1,5 +1,7 @@
 # ci-info.blood
 
+[![CI](https://github.com/alexxuyang/ci-info.blood/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/alexxuyang/ci-info.blood/actions/workflows/ci.yml)
+
 [English](README.md) · [平台规则表](tools/vendors.json) · [v0.1.0](https://github.com/alexxuyang/ci-info.blood/releases/tag/v0.1.0) · [MIT](LICENSE)
 
 纯 Blood 实现的持续集成环境检测库，包名为 `ci_info`。无需运行 Git、启动子进程或访问网络。首版按 npm `ci-info@4.5.0` 的规则识别 55 个平台，其中 29 个支持 PR 检测。
