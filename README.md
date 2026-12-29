@@ -1,5 +1,7 @@
 # ci-info.blood
 
+[![BloodPkg](https://bloodpkg.org/badge/alexxuyang/ci-info.blood.svg)](https://bloodpkg.org/pkg/alexxuyang/ci-info.blood/)
+
 [![CI](https://github.com/alexxuyang/ci-info.blood/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/alexxuyang/ci-info.blood/actions/workflows/ci.yml)
 
 [简体中文](README.zh-CN.md) · [Provider table](tools/vendors.json) · [v0.1.0](https://github.com/alexxuyang/ci-info.blood/releases/tag/v0.1.0) · [MIT](LICENSE)
