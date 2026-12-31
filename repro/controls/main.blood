@@ -1,0 +1,48 @@
+namespace control
+
+@inline(never)
+fn cached(a: i64, b: i64, n: u64) -> (u64, u64) {
+    let c = regex_range.Cache.new()
+    let _ = c.generate(a, b)
+    let sum = 0u64
+    let t = std.perf.now_ns()
+    for i in 0..n {
+        let result = c.generate(a, b)
+        sum += result.len
+    }
+    (std.perf.now_ns() - t, sum)
+}
+
+@inline(never)
+fn detect(env: Map<str, str>, n: u64) -> (u64, u64) {
+    let sum = 0u64
+    let t = std.perf.now_ns()
+    for i in 0..n {
+        let result = ci_info.detect_from(env)
+        if result.is_pr ?? false { sum += result.providers.len() }
+    }
+    (std.perf.now_ns() - t, sum)
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.SystemStdio } {
+        let env: Map<str, str> = Map.new()
+        env.insert("BENCH_FULL", "1")
+        env.insert("CI", "true")
+        env.insert("GITHUB_ACTIONS", "true")
+        env.insert("GITHUB_EVENT_NAME", "pull_request")
+        for i in 0u64..256u64 { env.insert("PAD_$i", "data") }
+        for j in 0u64..12u64 {
+            for id in 8u64..11u64 {
+                let n = if id == 10 { 16384u64 } else { 262144u64 }
+                let (ns, sum) = match id {
+                    8 => cached(-9999, -1000, n),
+                    9 => cached(1, 65535, n),
+                    _ => detect(env, n),
+                }
+                if j >= 3 { std.sys.Stdio.eprintln("$id $n $ns $sum") }
+            }
+        }
+        0u8
+    }
+}

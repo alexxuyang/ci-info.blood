@@ -1,69 +1,43 @@
 name: Benchmark
 on:
   workflow_dispatch:
-    inputs:
-      compare_025:
-        description: Compare with Blood 0.0.25 on the same runner
-        type: boolean
-        default: false
-  schedule:
-    - cron: '27 18 * * 0' # Sunday UTC
-
+  push:
+    branches: [perf/blood-025-028-repro]
+    paths: ['repro/**', '.github/workflows/benchmark.yml']
 permissions:
   contents: read
-
-concurrency:
-  group: benchmark
-  cancel-in-progress: false
-
 jobs:
-  benchmark:
+  repro:
     if: github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [1, 2]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          node-version: '24'
-          package-manager-cache: false
-
-      - name: Install verified Blood 0.0.28
+          repository: alexxuyang/to-regex-range.blood
+          ref: e0d585aa047db418115c0cf0e5b57ad443c57e88
+          path: range
+          persist-credentials: false
+      - name: Compare official Linux x64 releases
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP"
-          curl -fsSL --retry 4 https://github.com/anomalyco/blood/releases/download/v0.0.28/blood-0.0.28-linux-x86_64.tar.gz -o blood.tar.gz
-          echo '6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b  blood.tar.gz' | sha256sum -c -
-          mkdir sdk
-          tar -xzf blood.tar.gz -C sdk
-          exe=$(find "$RUNNER_TEMP/sdk" -type f -name blood -print -quit)
-          "$exe" --version
-          dirname "$exe" >> "$GITHUB_PATH"
-
-      - name: Run benchmark and verify results
-        run: |
-          set -euo pipefail
-          work=$(mktemp -d)
-          npm install --prefix "$work" --ignore-scripts --no-audit --no-fund ci-info@4.5.0
-          run_suite() (
-            set -euo pipefail
-            blood --version
-            node tools/bench.mjs "$work/node_modules/ci-info" > "$work/results.json"
-            node tools/bench.mjs "$work/node_modules/ci-info" --bulk --snapshot > "$work/snapshot.json"
-            node tools/benchmark-summary.mjs "$work/results.json" "$work/snapshot.json" | tee -a "$GITHUB_STEP_SUMMARY"
-          )
-          run_suite
-
-          if [[ "${{ inputs.compare_025 }}" == "true" ]]; then
-            base="$RUNNER_TEMP/baseline"
-            mkdir "$base"
-            curl -fsSL --retry 4 https://github.com/anomalyco/blood/releases/download/v0.0.25/blood-0.0.25-linux-x86_64.tar.gz -o "$base/blood.tar.gz"
-            echo "0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84  $base/blood.tar.gz" | sha256sum -c -
-            tar -xzf "$base/blood.tar.gz" -C "$base"
-            exe=$(find "$base" -type f -name blood -print -quit)
-            test -x "$exe"
-            PATH="$(dirname "$exe"):$PATH" run_suite
-          fi
+          grep -m1 'model name' /proc/cpuinfo
+          tools=()
+          while read -r v sha; do
+            dir="$RUNNER_TEMP/$v"
+            mkdir "$dir"
+            curl -fsSL --retry 4 "https://github.com/anomalyco/blood/releases/download/v$v/blood-$v-linux-x86_64.tar.gz" -o "$dir/sdk.tar.gz"
+            echo "$sha  $dir/sdk.tar.gz" | sha256sum -c -
+            tar xzf "$dir/sdk.tar.gz" -C "$dir"
+            tools+=("$(find "$dir" -type f -name blood -print -quit)")
+          done < repro/linux.sha256
+          python3 repro/run.py "${tools[@]}" --libs . range
+          cat results/summary.md | tee -a "$GITHUB_STEP_SUMMARY"
+          cat results/samples.csv

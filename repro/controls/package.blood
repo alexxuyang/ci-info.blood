@@ -1,0 +1,1 @@
+Package { name: "control", src: ".", deps: [Dep { name: "ci_info", caps: [.Env] }, Dep { name: "regex_range" }], caps: [.Env, .Stdio] }
