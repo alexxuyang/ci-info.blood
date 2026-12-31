@@ -18,16 +18,17 @@ function rule(r,mode){
   const bytes=k=>'entries['+slot(k)+' - 1].value.view_of()'
   const has=k=>slot(k)+' != 0'
   const equalBytes=(k,v)=>'std.bytes.eq('+bytes(k)+', '+q(v)+')'
-  const read=k=>live?(k==='CI'?'ci':'std.sys.Env.var('+key(k)+')'):'env.lookup_str('+key(k)+')'
+  const read=k=>live?(k==='CI'?'ci':k==='CI_NAME'?'ci_name':'std.sys.Env.var('+key(k)+')'):'env.lookup_str('+key(k)+')'
   const eq=(k,v)=>bulk?'('+has(k)+' && '+equalBytes(k,v)+')':live?'('+read(k)+' ?? "") == '+q(v):'equals(env, '+key(k)+', '+q(v)+')'
   const each=item=>rule(item,mode)
   if(typeof r==='string' && bulk)return '('+has(r)+' && '+bytes(r)+'.len != 0)'
-  if(typeof r==='string')return live?'('+read(r)+' ?? "") != ""':'present(env, '+key(r)+')'
+  if(typeof r==='string')return live?'host_present('+key(r)+')':'present(env, '+key(r)+')'
   if(Array.isArray(r))return r.map(each).join(' && ')
   if(r.env){
     const k=key(r.env)
     if(bulk && r.includes)return has(r.env)+' && (entries['+slot(r.env)+' - 1].value.to_str() ?? "").contains('+q(r.includes)+')'
     if(bulk && r.ne!==undefined)return has(r.env)+' && !'+equalBytes(r.env,r.ne)
+    if(!live && r.includes)return 'contains_value(env, '+k+', '+q(r.includes)+')'
     if(r.includes)return '('+read(r.env)+' ?? "").contains('+q(r.includes)+')'
     if(r.ne!==undefined)return live?'host_differs('+k+', '+q(r.ne)+')':'differs(env, '+k+', '+q(r.ne)+')'
     if(r.any && live)return 'match ('+read(r.env)+' ?? "") { '+r.any.map(q).join(' | ')+' => true, _ => false }'
@@ -44,17 +45,49 @@ for(const mode of ['map','host','bulk']){
     for(const k of keys)index(k)
     out+='fn match_bulk(entries: Vec<std.sys.EnvEntryBytes>, positions: [u64; '+slots.size+'], mut info: Info) {\n'
   }else
-  out+=live?'fn match_host(ci: Option<str>, mut info: Info) needs { std.sys.Env } {\n':
+  out+=live?'fn match_host(ci: Option<str>, ci_name: Option<str>, mut info: Info) needs { std.sys.Env } {\n':
     'fn match_providers(env: Map<str, str>, mut info: Info) {\n'
   for(const v of vendors){
     const pr=v.pr?'.Some('+rule(v.pr,mode)+')':'.None'
-    out+='    if '+rule(v.env,mode)+' {\n        record(mut info, '+q(v.constant)+', '+q(v.name)+', '+pr+')\n    }\n'
+    const condition = mode==='map' && typeof v.env==='string'
+      ? 'env.contains_str('+q(v.env)+') && '+rule(v.env,mode)
+      : rule(v.env,mode)
+    out+='    if '+condition+' {\n        record(mut info, '+q(v.constant)+', '+q(v.name)+', '+pr+')\n    }\n'
   }
   if(mode==='bulk'){
     out+='    if !info.is_ci {\n        info.is_ci = '+generic.map(k=>rule(k,mode)).join('\n            || ')+'\n    }\n'
   }
   out+='}\n\n'
 }
+// Small maps usually contain few provider markers. Collect candidate bits in
+// one borrowed pass, then evaluate in vendor order (including overlaps).
+if (vendors.length > 64) throw Error('provider mask exceeds u64')
+const triggers=new Map()
+function trigger(r,bit){
+  if (typeof r==='string') {
+    triggers.set(r,(triggers.get(r)??0n)|bit)
+  } else if (Array.isArray(r)) trigger(r[0],bit)
+  else if (r.env) trigger(r.env,bit)
+  else if (r.any) r.any.forEach(item=>trigger(item,bit))
+  else trigger(Object.keys(r)[0],bit)
+}
+vendors.forEach((v,i)=>trigger(v.env,1n<<BigInt(i)))
+out+='fn match_small(env: Map<str, str>, mut info: Info) {\n'
+out+='    let mask = 0u64\n    let values = env.values_view()\n    let keys = env.keys_view()\n'
+out+='    for i in 0..keys.len {\n        match keys[i] {\n'
+for(const k of new Set([...generic,...triggers.keys()])){
+  const actions=[]
+  if(generic.includes(k)) actions.push('info.is_ci = true')
+  if(triggers.has(k)) actions.push('mask = mask | '+triggers.get(k)+'u64')
+  out+='            '+q(k)+' => { if values[i].len != 0 { '+actions.join('; ')+' } },\n'
+}
+out+='            _ => {},\n        }\n    }\n    while mask != 0 {\n        let bit = mask.trailing_zeros()\n        mask = mask & (mask - 1)\n        match bit {\n'
+for(const [i,v] of vendors.entries()){
+  const pr=v.pr?'.Some('+rule(v.pr,'map')+')':'.None'
+  const record='record(mut info, '+q(v.constant)+', '+q(v.name)+', '+pr+')'
+  out+='            '+i+' => { '+(typeof v.env==='string'?record:'if '+rule(v.env,'map')+' { '+record+' }')+' },\n'
+}
+out+='            _ => {},\n        }\n    }\n}\n\n'
 for(const [name,list] of [['GENERIC_KEYS',generic],['ENV_KEYS',[...keys].sort()],['PROVIDERS',vendors.map(v=>v.constant)]]){
   out+='\n'+(name==='PROVIDERS'?'pub ':'')+'const '+name+': [str; '+list.length+'] = [\n'
   for(const k of list)out+='    '+q(k)+',\n'

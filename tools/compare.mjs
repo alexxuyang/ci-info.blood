@@ -55,6 +55,8 @@ for(const [i,env] of cases.entries()){
   tests+='    assert '+(result.isPR===null?'got.is_pr.is_none()':'(got.is_pr ?? '+!result.isPR+') == '+result.isPR)+'\n'
   tests+='    assert got.providers.len() == '+ids.length+'\n'
   ids.forEach((id,j)=>tests+='    assert got.providers['+j+'] == '+q(id)+'\n')
+  // Repeat every fixture on the large-map lookup path.
+  tests+='    for i in 0u64..129u64 { env.insert("UNRELATED_$i", "ignored") }\n    same(got, detect_from(env))\n'
   const fields=Object.entries(env).map(([k,v])=>'('+q(k)+', '+q(v)+')').join(', ')
   tests+='    let fixed = '+(fields?'std.sys.EnvMap.from(['+fields+'])?':'std.sys.EnvMap.empty()')+'\n'
   tests+='    provide { std.sys.Env.Fixed(move fixed) } {\n'

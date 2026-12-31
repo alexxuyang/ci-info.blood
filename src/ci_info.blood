@@ -27,17 +27,24 @@ fn record(mut info: Info, id: str, name: str, pr: Option<bool>) {
     info.is_pr = pr
 }
 
+@inline(always)
 fn present(env: Map<str, str>, key: str) -> bool {
-    (env.lookup_str(key) ?? "") != ""
+    if env.get_view_str(key) is .Some(actual) { return actual.len > 0 }
+    false
+}
+
+fn contains_value(env: Map<str, str>, key: str, part: str) -> bool {
+    if env.get_view_str(key) is .Some(actual) { return actual.contains(part) }
+    false
 }
 
 fn equals(env: Map<str, str>, key: str, value: str) -> bool {
-    if env.lookup_str(key) is .Some(actual) { return actual == value }
+    if env.get_view_str(key) is .Some(actual) { return actual == value }
     false
 }
 
 fn differs(env: Map<str, str>, key: str, value: str) -> bool {
-    if env.lookup_str(key) is .Some(actual) { return actual != value }
+    if env.get_view_str(key) is .Some(actual) { return actual != value }
     false
 }
 
@@ -45,6 +52,12 @@ fn differs(env: Map<str, str>, key: str, value: str) -> bool {
 pub fn detect_from(env: Map<str, str>) -> Info {
     let info = Info {}
     if equals(env, "CI", "false") { return move info }
+    // Borrow and scan modest maps. Bound the work on large environments by
+    // probing only known keys, independent of the number of unrelated entries.
+    if env.len() <= 128 {
+        match_small(env, mut info)
+        return move info
+    }
     match_providers(env, mut info)
     if !info.is_ci {
         for key in GENERIC_KEYS {
@@ -52,6 +65,12 @@ pub fn detect_from(env: Map<str, str>) -> Info {
         }
     }
     move info
+}
+
+@inline(always)
+fn host_present(key: str) -> bool needs { std.sys.Env } {
+    if std.sys.Env.var(key) is .Some(actual) { return actual.len != 0 }
+    false
 }
 
 fn host_differs(key: str, value: str) -> bool needs { std.sys.Env } {
@@ -65,14 +84,15 @@ pub fn detect() -> Info needs { std.sys.Env } {
     let ci = std.sys.Env.var("CI")
     let info = Info {}
     if (ci ?? "") == "false" { return move info }
-    match_host(ci, mut info)
+    let ci_name = std.sys.Env.var("CI_NAME")
+    match_host(ci, ci_name, mut info)
     if info.is_ci { return move info }
-    if (ci ?? "") != "" {
+    if (ci ?? "") != "" || (ci_name ?? "") != "" {
         info.is_ci = true
         return move info
     }
     for key in GENERIC_KEYS {
-        if key != "CI" && (std.sys.Env.var(key) ?? "") != "" {
+        if key != "CI" && key != "CI_NAME" && host_present(key) {
             info.is_ci = true
             break
         }
@@ -89,15 +109,18 @@ pub fn detect_bulk() -> Info needs { std.sys.Env } {
     if std.os.target() is .Windows { return detect() }
     let entries = std.sys.Env.vars_bytes()
     let positions = empty_positions()
+    let invalid = false
     for i in 0..entries.len() {
         let slot = slot_for(entries[i].key.view_of())
         if slot < KEY_COUNT && positions[slot] == 0 {
             // Preserve first-wins even when the first value is invalid UTF-8.
-            positions[slot] = if std.bytes.is_valid_utf8(entries[i].value.view_of()) { i + 1 } else { entries.len() + 1 }
+            positions[slot] = if std.bytes.is_valid_utf8(entries[i].value.view_of()) { i + 1 } else { invalid = true; entries.len() + 1 }
         }
     }
-    for i in 0..KEY_COUNT {
-        if positions[i] > entries.len() { positions[i] = 0 }
+    if invalid {
+        for i in 0..KEY_COUNT {
+            if positions[i] > entries.len() { positions[i] = 0 }
+        }
     }
     let info = Info {}
     match_bulk(entries, positions, mut info)

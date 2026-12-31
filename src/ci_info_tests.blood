@@ -128,3 +128,32 @@ test "bulk preserves all providers and their precedence" {
         assert !(result.is_pr ?? true)
     }
 }
+
+test "map size and insertion order preserve overlaps and empty markers" {
+    let env: Map<str, str> = Map.new()
+    env.insert("VERCEL", "1")
+    env.insert("NOW_BUILDER", "1")
+    env.insert("GITHUB_ACTIONS", "1")
+    env.insert("CI_NAME", "codeship")
+    env.insert("JENKINS_URL", "")
+    env.insert("BUILD_ID", "1")
+    for i in 0u64..122u64 { env.insert("OTHER_$i", "ignored") }
+    for i in 0u64..2u64 {
+        let got = detect_from(env)
+        assert got.providers.len() == 3
+        assert got.providers[0] == "CODESHIP"
+        assert got.providers[1] == "GITHUB_ACTIONS"
+        assert got.providers[2] == "VERCEL"
+        env.insert("EXTRA_$i", "1")
+    }
+}
+
+test "CI_NAME can be generic and PR-only keys never trigger a provider" {
+    let env: Map<str, str> = Map.new()
+    env.insert("CI_NAME", "")
+    env.insert("GITHUB_EVENT_NAME", "pull_request")
+    assert !detect_from(env).is_ci
+    env.insert("CI_NAME", "other")
+    let generic = detect_from(env)
+    assert generic.is_ci && generic.providers.is_empty()
+}

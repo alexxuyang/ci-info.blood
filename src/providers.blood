@@ -2,337 +2,337 @@
 namespace ci_info
 
 fn match_providers(env: Map<str, str>, mut info: Info) {
-    if present(env, "AGOLA_GIT_REF") {
+    if env.contains_str("AGOLA_GIT_REF") && present(env, "AGOLA_GIT_REF") {
         record(mut info, "AGOLA", "Agola CI", .Some(present(env, "AGOLA_PULL_REQUEST_ID")))
     }
-    if present(env, "ALPIC_HOST") {
+    if env.contains_str("ALPIC_HOST") && present(env, "ALPIC_HOST") {
         record(mut info, "ALPIC", "Alpic", .None)
     }
-    if present(env, "AC_APPCIRCLE") {
+    if env.contains_str("AC_APPCIRCLE") && present(env, "AC_APPCIRCLE") {
         record(mut info, "APPCIRCLE", "Appcircle", .Some(differs(env, "AC_GIT_PR", "false")))
     }
-    if present(env, "APPVEYOR") {
+    if env.contains_str("APPVEYOR") && present(env, "APPVEYOR") {
         record(mut info, "APPVEYOR", "AppVeyor", .Some(present(env, "APPVEYOR_PULL_REQUEST_NUMBER")))
     }
-    if present(env, "CODEBUILD_BUILD_ARN") {
+    if env.contains_str("CODEBUILD_BUILD_ARN") && present(env, "CODEBUILD_BUILD_ARN") {
         record(mut info, "CODEBUILD", "AWS CodeBuild", .Some(equals(env, "CODEBUILD_WEBHOOK_EVENT", "PULL_REQUEST_CREATED") || equals(env, "CODEBUILD_WEBHOOK_EVENT", "PULL_REQUEST_UPDATED") || equals(env, "CODEBUILD_WEBHOOK_EVENT", "PULL_REQUEST_REOPENED")))
     }
-    if present(env, "TF_BUILD") {
+    if env.contains_str("TF_BUILD") && present(env, "TF_BUILD") {
         record(mut info, "AZURE_PIPELINES", "Azure Pipelines", .Some(equals(env, "BUILD_REASON", "PullRequest")))
     }
-    if present(env, "bamboo_planKey") {
+    if env.contains_str("bamboo_planKey") && present(env, "bamboo_planKey") {
         record(mut info, "BAMBOO", "Bamboo", .None)
     }
-    if present(env, "BITBUCKET_COMMIT") {
+    if env.contains_str("BITBUCKET_COMMIT") && present(env, "BITBUCKET_COMMIT") {
         record(mut info, "BITBUCKET", "Bitbucket Pipelines", .Some(present(env, "BITBUCKET_PR_ID")))
     }
-    if present(env, "BITRISE_IO") {
+    if env.contains_str("BITRISE_IO") && present(env, "BITRISE_IO") {
         record(mut info, "BITRISE", "Bitrise", .Some(present(env, "BITRISE_PULL_REQUEST")))
     }
-    if present(env, "BUDDY_WORKSPACE_ID") {
+    if env.contains_str("BUDDY_WORKSPACE_ID") && present(env, "BUDDY_WORKSPACE_ID") {
         record(mut info, "BUDDY", "Buddy", .Some(present(env, "BUDDY_EXECUTION_PULL_REQUEST_ID")))
     }
-    if present(env, "BUILDKITE") {
+    if env.contains_str("BUILDKITE") && present(env, "BUILDKITE") {
         record(mut info, "BUILDKITE", "Buildkite", .Some(differs(env, "BUILDKITE_PULL_REQUEST", "false")))
     }
-    if present(env, "CAPAWESOME_CLOUD") {
+    if env.contains_str("CAPAWESOME_CLOUD") && present(env, "CAPAWESOME_CLOUD") {
         record(mut info, "CAPAWESOME_CLOUD", "Capawesome Cloud", .None)
     }
-    if present(env, "CIRCLECI") {
+    if env.contains_str("CIRCLECI") && present(env, "CIRCLECI") {
         record(mut info, "CIRCLE", "CircleCI", .Some(present(env, "CIRCLE_PULL_REQUEST")))
     }
-    if present(env, "CIRRUS_CI") {
+    if env.contains_str("CIRRUS_CI") && present(env, "CIRRUS_CI") {
         record(mut info, "CIRRUS", "Cirrus CI", .Some(present(env, "CIRRUS_PR")))
     }
-    if present(env, "CF_PAGES") {
+    if env.contains_str("CF_PAGES") && present(env, "CF_PAGES") {
         record(mut info, "CLOUDFLARE_PAGES", "Cloudflare Pages", .None)
     }
-    if present(env, "WORKERS_CI") {
+    if env.contains_str("WORKERS_CI") && present(env, "WORKERS_CI") {
         record(mut info, "CLOUDFLARE_WORKERS", "Cloudflare Workers", .None)
     }
-    if present(env, "CF_BUILD_ID") {
+    if env.contains_str("CF_BUILD_ID") && present(env, "CF_BUILD_ID") {
         record(mut info, "CODEFRESH", "Codefresh", .Some(present(env, "CF_PULL_REQUEST_NUMBER") || present(env, "CF_PULL_REQUEST_ID")))
     }
-    if present(env, "CM_BUILD_ID") {
+    if env.contains_str("CM_BUILD_ID") && present(env, "CM_BUILD_ID") {
         record(mut info, "CODEMAGIC", "Codemagic", .Some(present(env, "CM_PULL_REQUEST")))
     }
     if equals(env, "CI_NAME", "codeship") {
         record(mut info, "CODESHIP", "Codeship", .None)
     }
-    if present(env, "DRONE") {
+    if env.contains_str("DRONE") && present(env, "DRONE") {
         record(mut info, "DRONE", "Drone", .Some(equals(env, "DRONE_BUILD_EVENT", "pull_request")))
     }
-    if present(env, "DSARI") {
+    if env.contains_str("DSARI") && present(env, "DSARI") {
         record(mut info, "DSARI", "dsari", .None)
     }
-    if present(env, "EARTHLY_CI") {
+    if env.contains_str("EARTHLY_CI") && present(env, "EARTHLY_CI") {
         record(mut info, "EARTHLY", "Earthly", .None)
     }
-    if present(env, "EAS_BUILD") {
+    if env.contains_str("EAS_BUILD") && present(env, "EAS_BUILD") {
         record(mut info, "EAS", "Expo Application Services", .None)
     }
-    if present(env, "GERRIT_PROJECT") {
+    if env.contains_str("GERRIT_PROJECT") && present(env, "GERRIT_PROJECT") {
         record(mut info, "GERRIT", "Gerrit", .None)
     }
-    if present(env, "GITEA_ACTIONS") {
+    if env.contains_str("GITEA_ACTIONS") && present(env, "GITEA_ACTIONS") {
         record(mut info, "GITEA_ACTIONS", "Gitea Actions", .None)
     }
-    if present(env, "GITHUB_ACTIONS") {
+    if env.contains_str("GITHUB_ACTIONS") && present(env, "GITHUB_ACTIONS") {
         record(mut info, "GITHUB_ACTIONS", "GitHub Actions", .Some(equals(env, "GITHUB_EVENT_NAME", "pull_request")))
     }
-    if present(env, "GITLAB_CI") {
+    if env.contains_str("GITLAB_CI") && present(env, "GITLAB_CI") {
         record(mut info, "GITLAB", "GitLab CI", .Some(present(env, "CI_MERGE_REQUEST_ID")))
     }
-    if present(env, "GO_PIPELINE_LABEL") {
+    if env.contains_str("GO_PIPELINE_LABEL") && present(env, "GO_PIPELINE_LABEL") {
         record(mut info, "GOCD", "GoCD", .None)
     }
-    if present(env, "BUILDER_OUTPUT") {
+    if env.contains_str("BUILDER_OUTPUT") && present(env, "BUILDER_OUTPUT") {
         record(mut info, "GOOGLE_CLOUD_BUILD", "Google Cloud Build", .None)
     }
-    if present(env, "HARNESS_BUILD_ID") {
+    if env.contains_str("HARNESS_BUILD_ID") && present(env, "HARNESS_BUILD_ID") {
         record(mut info, "HARNESS", "Harness CI", .None)
     }
-    if (env.lookup_str("NODE") ?? "").contains("/app/.heroku/node/bin/node") {
+    if contains_value(env, "NODE", "/app/.heroku/node/bin/node") {
         record(mut info, "HEROKU", "Heroku", .None)
     }
-    if present(env, "HUDSON_URL") {
+    if env.contains_str("HUDSON_URL") && present(env, "HUDSON_URL") {
         record(mut info, "HUDSON", "Hudson", .None)
     }
     if present(env, "JENKINS_URL") && present(env, "BUILD_ID") {
         record(mut info, "JENKINS", "Jenkins", .Some(present(env, "ghprbPullId") || present(env, "CHANGE_ID")))
     }
-    if present(env, "LAYERCI") {
+    if env.contains_str("LAYERCI") && present(env, "LAYERCI") {
         record(mut info, "LAYERCI", "LayerCI", .Some(present(env, "LAYERCI_PULL_REQUEST")))
     }
-    if present(env, "MAGNUM") {
+    if env.contains_str("MAGNUM") && present(env, "MAGNUM") {
         record(mut info, "MAGNUM", "Magnum CI", .None)
     }
-    if present(env, "NETLIFY") {
+    if env.contains_str("NETLIFY") && present(env, "NETLIFY") {
         record(mut info, "NETLIFY", "Netlify CI", .Some(differs(env, "PULL_REQUEST", "false")))
     }
-    if present(env, "NEVERCODE") {
+    if env.contains_str("NEVERCODE") && present(env, "NEVERCODE") {
         record(mut info, "NEVERCODE", "Nevercode", .Some(differs(env, "NEVERCODE_PULL_REQUEST", "false")))
     }
-    if present(env, "PROW_JOB_ID") {
+    if env.contains_str("PROW_JOB_ID") && present(env, "PROW_JOB_ID") {
         record(mut info, "PROW", "Prow", .None)
     }
-    if present(env, "RELEASE_BUILD_ID") {
+    if env.contains_str("RELEASE_BUILD_ID") && present(env, "RELEASE_BUILD_ID") {
         record(mut info, "RELEASEHUB", "ReleaseHub", .None)
     }
-    if present(env, "RENDER") {
+    if env.contains_str("RENDER") && present(env, "RENDER") {
         record(mut info, "RENDER", "Render", .Some(equals(env, "IS_PULL_REQUEST", "true")))
     }
-    if present(env, "RWX") {
+    if env.contains_str("RWX") && present(env, "RWX") {
         record(mut info, "RWX", "RWX", .None)
     }
-    if present(env, "SAILCI") {
+    if env.contains_str("SAILCI") && present(env, "SAILCI") {
         record(mut info, "SAIL", "Sail CI", .Some(present(env, "SAIL_PULL_REQUEST_NUMBER")))
     }
-    if present(env, "SCREWDRIVER") {
+    if env.contains_str("SCREWDRIVER") && present(env, "SCREWDRIVER") {
         record(mut info, "SCREWDRIVER", "Screwdriver", .Some(differs(env, "SD_PULL_REQUEST", "false")))
     }
-    if present(env, "SEMAPHORE") {
+    if env.contains_str("SEMAPHORE") && present(env, "SEMAPHORE") {
         record(mut info, "SEMAPHORE", "Semaphore", .Some(present(env, "PULL_REQUEST_NUMBER")))
     }
     if equals(env, "CI_NAME", "sourcehut") {
         record(mut info, "SOURCEHUT", "Sourcehut", .None)
     }
-    if present(env, "STRIDER") {
+    if env.contains_str("STRIDER") && present(env, "STRIDER") {
         record(mut info, "STRIDER", "Strider CD", .None)
     }
     if present(env, "TASK_ID") && present(env, "RUN_ID") {
         record(mut info, "TASKCLUSTER", "TaskCluster", .None)
     }
-    if present(env, "TEAMCITY_VERSION") {
+    if env.contains_str("TEAMCITY_VERSION") && present(env, "TEAMCITY_VERSION") {
         record(mut info, "TEAMCITY", "TeamCity", .None)
     }
-    if present(env, "TRAVIS") {
+    if env.contains_str("TRAVIS") && present(env, "TRAVIS") {
         record(mut info, "TRAVIS", "Travis CI", .Some(differs(env, "TRAVIS_PULL_REQUEST", "false")))
     }
-    if present(env, "VELA") {
+    if env.contains_str("VELA") && present(env, "VELA") {
         record(mut info, "VELA", "Vela", .Some(equals(env, "VELA_PULL_REQUEST", "1")))
     }
     if present(env, "NOW_BUILDER") || present(env, "VERCEL") {
         record(mut info, "VERCEL", "Vercel", .Some(present(env, "VERCEL_GIT_PULL_REQUEST_ID")))
     }
-    if present(env, "APPCENTER_BUILD_ID") {
+    if env.contains_str("APPCENTER_BUILD_ID") && present(env, "APPCENTER_BUILD_ID") {
         record(mut info, "APPCENTER", "Visual Studio App Center", .None)
     }
     if equals(env, "CI", "woodpecker") {
         record(mut info, "WOODPECKER", "Woodpecker", .Some(equals(env, "CI_BUILD_EVENT", "pull_request")))
     }
-    if present(env, "CI_XCODE_PROJECT") {
+    if env.contains_str("CI_XCODE_PROJECT") && present(env, "CI_XCODE_PROJECT") {
         record(mut info, "XCODE_CLOUD", "Xcode Cloud", .Some(present(env, "CI_PULL_REQUEST_NUMBER")))
     }
-    if present(env, "XCS") {
+    if env.contains_str("XCS") && present(env, "XCS") {
         record(mut info, "XCODE_SERVER", "Xcode Server", .None)
     }
 }
 
-fn match_host(ci: Option<str>, mut info: Info) needs { std.sys.Env } {
-    if (std.sys.Env.var("AGOLA_GIT_REF") ?? "") != "" {
-        record(mut info, "AGOLA", "Agola CI", .Some((std.sys.Env.var("AGOLA_PULL_REQUEST_ID") ?? "") != ""))
+fn match_host(ci: Option<str>, ci_name: Option<str>, mut info: Info) needs { std.sys.Env } {
+    if host_present("AGOLA_GIT_REF") {
+        record(mut info, "AGOLA", "Agola CI", .Some(host_present("AGOLA_PULL_REQUEST_ID")))
     }
-    if (std.sys.Env.var("ALPIC_HOST") ?? "") != "" {
+    if host_present("ALPIC_HOST") {
         record(mut info, "ALPIC", "Alpic", .None)
     }
-    if (std.sys.Env.var("AC_APPCIRCLE") ?? "") != "" {
+    if host_present("AC_APPCIRCLE") {
         record(mut info, "APPCIRCLE", "Appcircle", .Some(host_differs("AC_GIT_PR", "false")))
     }
-    if (std.sys.Env.var("APPVEYOR") ?? "") != "" {
-        record(mut info, "APPVEYOR", "AppVeyor", .Some((std.sys.Env.var("APPVEYOR_PULL_REQUEST_NUMBER") ?? "") != ""))
+    if host_present("APPVEYOR") {
+        record(mut info, "APPVEYOR", "AppVeyor", .Some(host_present("APPVEYOR_PULL_REQUEST_NUMBER")))
     }
-    if (std.sys.Env.var("CODEBUILD_BUILD_ARN") ?? "") != "" {
+    if host_present("CODEBUILD_BUILD_ARN") {
         record(mut info, "CODEBUILD", "AWS CodeBuild", .Some(match (std.sys.Env.var("CODEBUILD_WEBHOOK_EVENT") ?? "") { "PULL_REQUEST_CREATED" | "PULL_REQUEST_UPDATED" | "PULL_REQUEST_REOPENED" => true, _ => false }))
     }
-    if (std.sys.Env.var("TF_BUILD") ?? "") != "" {
+    if host_present("TF_BUILD") {
         record(mut info, "AZURE_PIPELINES", "Azure Pipelines", .Some((std.sys.Env.var("BUILD_REASON") ?? "") == "PullRequest"))
     }
-    if (std.sys.Env.var("bamboo_planKey") ?? "") != "" {
+    if host_present("bamboo_planKey") {
         record(mut info, "BAMBOO", "Bamboo", .None)
     }
-    if (std.sys.Env.var("BITBUCKET_COMMIT") ?? "") != "" {
-        record(mut info, "BITBUCKET", "Bitbucket Pipelines", .Some((std.sys.Env.var("BITBUCKET_PR_ID") ?? "") != ""))
+    if host_present("BITBUCKET_COMMIT") {
+        record(mut info, "BITBUCKET", "Bitbucket Pipelines", .Some(host_present("BITBUCKET_PR_ID")))
     }
-    if (std.sys.Env.var("BITRISE_IO") ?? "") != "" {
-        record(mut info, "BITRISE", "Bitrise", .Some((std.sys.Env.var("BITRISE_PULL_REQUEST") ?? "") != ""))
+    if host_present("BITRISE_IO") {
+        record(mut info, "BITRISE", "Bitrise", .Some(host_present("BITRISE_PULL_REQUEST")))
     }
-    if (std.sys.Env.var("BUDDY_WORKSPACE_ID") ?? "") != "" {
-        record(mut info, "BUDDY", "Buddy", .Some((std.sys.Env.var("BUDDY_EXECUTION_PULL_REQUEST_ID") ?? "") != ""))
+    if host_present("BUDDY_WORKSPACE_ID") {
+        record(mut info, "BUDDY", "Buddy", .Some(host_present("BUDDY_EXECUTION_PULL_REQUEST_ID")))
     }
-    if (std.sys.Env.var("BUILDKITE") ?? "") != "" {
+    if host_present("BUILDKITE") {
         record(mut info, "BUILDKITE", "Buildkite", .Some(host_differs("BUILDKITE_PULL_REQUEST", "false")))
     }
-    if (std.sys.Env.var("CAPAWESOME_CLOUD") ?? "") != "" {
+    if host_present("CAPAWESOME_CLOUD") {
         record(mut info, "CAPAWESOME_CLOUD", "Capawesome Cloud", .None)
     }
-    if (std.sys.Env.var("CIRCLECI") ?? "") != "" {
-        record(mut info, "CIRCLE", "CircleCI", .Some((std.sys.Env.var("CIRCLE_PULL_REQUEST") ?? "") != ""))
+    if host_present("CIRCLECI") {
+        record(mut info, "CIRCLE", "CircleCI", .Some(host_present("CIRCLE_PULL_REQUEST")))
     }
-    if (std.sys.Env.var("CIRRUS_CI") ?? "") != "" {
-        record(mut info, "CIRRUS", "Cirrus CI", .Some((std.sys.Env.var("CIRRUS_PR") ?? "") != ""))
+    if host_present("CIRRUS_CI") {
+        record(mut info, "CIRRUS", "Cirrus CI", .Some(host_present("CIRRUS_PR")))
     }
-    if (std.sys.Env.var("CF_PAGES") ?? "") != "" {
+    if host_present("CF_PAGES") {
         record(mut info, "CLOUDFLARE_PAGES", "Cloudflare Pages", .None)
     }
-    if (std.sys.Env.var("WORKERS_CI") ?? "") != "" {
+    if host_present("WORKERS_CI") {
         record(mut info, "CLOUDFLARE_WORKERS", "Cloudflare Workers", .None)
     }
-    if (std.sys.Env.var("CF_BUILD_ID") ?? "") != "" {
-        record(mut info, "CODEFRESH", "Codefresh", .Some((std.sys.Env.var("CF_PULL_REQUEST_NUMBER") ?? "") != "" || (std.sys.Env.var("CF_PULL_REQUEST_ID") ?? "") != ""))
+    if host_present("CF_BUILD_ID") {
+        record(mut info, "CODEFRESH", "Codefresh", .Some(host_present("CF_PULL_REQUEST_NUMBER") || host_present("CF_PULL_REQUEST_ID")))
     }
-    if (std.sys.Env.var("CM_BUILD_ID") ?? "") != "" {
-        record(mut info, "CODEMAGIC", "Codemagic", .Some((std.sys.Env.var("CM_PULL_REQUEST") ?? "") != ""))
+    if host_present("CM_BUILD_ID") {
+        record(mut info, "CODEMAGIC", "Codemagic", .Some(host_present("CM_PULL_REQUEST")))
     }
-    if (std.sys.Env.var("CI_NAME") ?? "") == "codeship" {
+    if (ci_name ?? "") == "codeship" {
         record(mut info, "CODESHIP", "Codeship", .None)
     }
-    if (std.sys.Env.var("DRONE") ?? "") != "" {
+    if host_present("DRONE") {
         record(mut info, "DRONE", "Drone", .Some((std.sys.Env.var("DRONE_BUILD_EVENT") ?? "") == "pull_request"))
     }
-    if (std.sys.Env.var("DSARI") ?? "") != "" {
+    if host_present("DSARI") {
         record(mut info, "DSARI", "dsari", .None)
     }
-    if (std.sys.Env.var("EARTHLY_CI") ?? "") != "" {
+    if host_present("EARTHLY_CI") {
         record(mut info, "EARTHLY", "Earthly", .None)
     }
-    if (std.sys.Env.var("EAS_BUILD") ?? "") != "" {
+    if host_present("EAS_BUILD") {
         record(mut info, "EAS", "Expo Application Services", .None)
     }
-    if (std.sys.Env.var("GERRIT_PROJECT") ?? "") != "" {
+    if host_present("GERRIT_PROJECT") {
         record(mut info, "GERRIT", "Gerrit", .None)
     }
-    if (std.sys.Env.var("GITEA_ACTIONS") ?? "") != "" {
+    if host_present("GITEA_ACTIONS") {
         record(mut info, "GITEA_ACTIONS", "Gitea Actions", .None)
     }
-    if (std.sys.Env.var("GITHUB_ACTIONS") ?? "") != "" {
+    if host_present("GITHUB_ACTIONS") {
         record(mut info, "GITHUB_ACTIONS", "GitHub Actions", .Some((std.sys.Env.var("GITHUB_EVENT_NAME") ?? "") == "pull_request"))
     }
-    if (std.sys.Env.var("GITLAB_CI") ?? "") != "" {
-        record(mut info, "GITLAB", "GitLab CI", .Some((std.sys.Env.var("CI_MERGE_REQUEST_ID") ?? "") != ""))
+    if host_present("GITLAB_CI") {
+        record(mut info, "GITLAB", "GitLab CI", .Some(host_present("CI_MERGE_REQUEST_ID")))
     }
-    if (std.sys.Env.var("GO_PIPELINE_LABEL") ?? "") != "" {
+    if host_present("GO_PIPELINE_LABEL") {
         record(mut info, "GOCD", "GoCD", .None)
     }
-    if (std.sys.Env.var("BUILDER_OUTPUT") ?? "") != "" {
+    if host_present("BUILDER_OUTPUT") {
         record(mut info, "GOOGLE_CLOUD_BUILD", "Google Cloud Build", .None)
     }
-    if (std.sys.Env.var("HARNESS_BUILD_ID") ?? "") != "" {
+    if host_present("HARNESS_BUILD_ID") {
         record(mut info, "HARNESS", "Harness CI", .None)
     }
     if (std.sys.Env.var("NODE") ?? "").contains("/app/.heroku/node/bin/node") {
         record(mut info, "HEROKU", "Heroku", .None)
     }
-    if (std.sys.Env.var("HUDSON_URL") ?? "") != "" {
+    if host_present("HUDSON_URL") {
         record(mut info, "HUDSON", "Hudson", .None)
     }
-    if (std.sys.Env.var("JENKINS_URL") ?? "") != "" && (std.sys.Env.var("BUILD_ID") ?? "") != "" {
-        record(mut info, "JENKINS", "Jenkins", .Some((std.sys.Env.var("ghprbPullId") ?? "") != "" || (std.sys.Env.var("CHANGE_ID") ?? "") != ""))
+    if host_present("JENKINS_URL") && host_present("BUILD_ID") {
+        record(mut info, "JENKINS", "Jenkins", .Some(host_present("ghprbPullId") || host_present("CHANGE_ID")))
     }
-    if (std.sys.Env.var("LAYERCI") ?? "") != "" {
-        record(mut info, "LAYERCI", "LayerCI", .Some((std.sys.Env.var("LAYERCI_PULL_REQUEST") ?? "") != ""))
+    if host_present("LAYERCI") {
+        record(mut info, "LAYERCI", "LayerCI", .Some(host_present("LAYERCI_PULL_REQUEST")))
     }
-    if (std.sys.Env.var("MAGNUM") ?? "") != "" {
+    if host_present("MAGNUM") {
         record(mut info, "MAGNUM", "Magnum CI", .None)
     }
-    if (std.sys.Env.var("NETLIFY") ?? "") != "" {
+    if host_present("NETLIFY") {
         record(mut info, "NETLIFY", "Netlify CI", .Some(host_differs("PULL_REQUEST", "false")))
     }
-    if (std.sys.Env.var("NEVERCODE") ?? "") != "" {
+    if host_present("NEVERCODE") {
         record(mut info, "NEVERCODE", "Nevercode", .Some(host_differs("NEVERCODE_PULL_REQUEST", "false")))
     }
-    if (std.sys.Env.var("PROW_JOB_ID") ?? "") != "" {
+    if host_present("PROW_JOB_ID") {
         record(mut info, "PROW", "Prow", .None)
     }
-    if (std.sys.Env.var("RELEASE_BUILD_ID") ?? "") != "" {
+    if host_present("RELEASE_BUILD_ID") {
         record(mut info, "RELEASEHUB", "ReleaseHub", .None)
     }
-    if (std.sys.Env.var("RENDER") ?? "") != "" {
+    if host_present("RENDER") {
         record(mut info, "RENDER", "Render", .Some((std.sys.Env.var("IS_PULL_REQUEST") ?? "") == "true"))
     }
-    if (std.sys.Env.var("RWX") ?? "") != "" {
+    if host_present("RWX") {
         record(mut info, "RWX", "RWX", .None)
     }
-    if (std.sys.Env.var("SAILCI") ?? "") != "" {
-        record(mut info, "SAIL", "Sail CI", .Some((std.sys.Env.var("SAIL_PULL_REQUEST_NUMBER") ?? "") != ""))
+    if host_present("SAILCI") {
+        record(mut info, "SAIL", "Sail CI", .Some(host_present("SAIL_PULL_REQUEST_NUMBER")))
     }
-    if (std.sys.Env.var("SCREWDRIVER") ?? "") != "" {
+    if host_present("SCREWDRIVER") {
         record(mut info, "SCREWDRIVER", "Screwdriver", .Some(host_differs("SD_PULL_REQUEST", "false")))
     }
-    if (std.sys.Env.var("SEMAPHORE") ?? "") != "" {
-        record(mut info, "SEMAPHORE", "Semaphore", .Some((std.sys.Env.var("PULL_REQUEST_NUMBER") ?? "") != ""))
+    if host_present("SEMAPHORE") {
+        record(mut info, "SEMAPHORE", "Semaphore", .Some(host_present("PULL_REQUEST_NUMBER")))
     }
-    if (std.sys.Env.var("CI_NAME") ?? "") == "sourcehut" {
+    if (ci_name ?? "") == "sourcehut" {
         record(mut info, "SOURCEHUT", "Sourcehut", .None)
     }
-    if (std.sys.Env.var("STRIDER") ?? "") != "" {
+    if host_present("STRIDER") {
         record(mut info, "STRIDER", "Strider CD", .None)
     }
-    if (std.sys.Env.var("TASK_ID") ?? "") != "" && (std.sys.Env.var("RUN_ID") ?? "") != "" {
+    if host_present("TASK_ID") && host_present("RUN_ID") {
         record(mut info, "TASKCLUSTER", "TaskCluster", .None)
     }
-    if (std.sys.Env.var("TEAMCITY_VERSION") ?? "") != "" {
+    if host_present("TEAMCITY_VERSION") {
         record(mut info, "TEAMCITY", "TeamCity", .None)
     }
-    if (std.sys.Env.var("TRAVIS") ?? "") != "" {
+    if host_present("TRAVIS") {
         record(mut info, "TRAVIS", "Travis CI", .Some(host_differs("TRAVIS_PULL_REQUEST", "false")))
     }
-    if (std.sys.Env.var("VELA") ?? "") != "" {
+    if host_present("VELA") {
         record(mut info, "VELA", "Vela", .Some((std.sys.Env.var("VELA_PULL_REQUEST") ?? "") == "1"))
     }
-    if (std.sys.Env.var("NOW_BUILDER") ?? "") != "" || (std.sys.Env.var("VERCEL") ?? "") != "" {
-        record(mut info, "VERCEL", "Vercel", .Some((std.sys.Env.var("VERCEL_GIT_PULL_REQUEST_ID") ?? "") != ""))
+    if host_present("NOW_BUILDER") || host_present("VERCEL") {
+        record(mut info, "VERCEL", "Vercel", .Some(host_present("VERCEL_GIT_PULL_REQUEST_ID")))
     }
-    if (std.sys.Env.var("APPCENTER_BUILD_ID") ?? "") != "" {
+    if host_present("APPCENTER_BUILD_ID") {
         record(mut info, "APPCENTER", "Visual Studio App Center", .None)
     }
     if (ci ?? "") == "woodpecker" {
         record(mut info, "WOODPECKER", "Woodpecker", .Some((std.sys.Env.var("CI_BUILD_EVENT") ?? "") == "pull_request"))
     }
-    if (std.sys.Env.var("CI_XCODE_PROJECT") ?? "") != "" {
-        record(mut info, "XCODE_CLOUD", "Xcode Cloud", .Some((std.sys.Env.var("CI_PULL_REQUEST_NUMBER") ?? "") != ""))
+    if host_present("CI_XCODE_PROJECT") {
+        record(mut info, "XCODE_CLOUD", "Xcode Cloud", .Some(host_present("CI_PULL_REQUEST_NUMBER")))
     }
-    if (std.sys.Env.var("XCS") ?? "") != "" {
+    if host_present("XCS") {
         record(mut info, "XCODE_SERVER", "Xcode Server", .None)
     }
 }
@@ -513,6 +513,141 @@ fn match_bulk(entries: Vec<std.sys.EnvEntryBytes>, positions: [u64; 93], mut inf
             || (positions[6] != 0 && entries[positions[6] - 1].value.view_of().len != 0)
             || (positions[7] != 0 && entries[positions[7] - 1].value.view_of().len != 0)
             || (positions[8] != 0 && entries[positions[8] - 1].value.view_of().len != 0)
+    }
+}
+
+fn match_small(env: Map<str, str>, mut info: Info) {
+    let mask = 0u64
+    let values = env.values_view()
+    let keys = env.keys_view()
+    for i in 0..keys.len {
+        match keys[i] {
+            "BUILD_ID" => { if values[i].len != 0 { info.is_ci = true } },
+            "BUILD_NUMBER" => { if values[i].len != 0 { info.is_ci = true } },
+            "CI" => { if values[i].len != 0 { info.is_ci = true; mask = mask | 4503599627370496u64 } },
+            "CI_APP_ID" => { if values[i].len != 0 { info.is_ci = true } },
+            "CI_BUILD_ID" => { if values[i].len != 0 { info.is_ci = true } },
+            "CI_BUILD_NUMBER" => { if values[i].len != 0 { info.is_ci = true } },
+            "CI_NAME" => { if values[i].len != 0 { info.is_ci = true; mask = mask | 17592186306560u64 } },
+            "CONTINUOUS_INTEGRATION" => { if values[i].len != 0 { info.is_ci = true } },
+            "RUN_ID" => { if values[i].len != 0 { info.is_ci = true } },
+            "AGOLA_GIT_REF" => { if values[i].len != 0 { mask = mask | 1u64 } },
+            "ALPIC_HOST" => { if values[i].len != 0 { mask = mask | 2u64 } },
+            "AC_APPCIRCLE" => { if values[i].len != 0 { mask = mask | 4u64 } },
+            "APPVEYOR" => { if values[i].len != 0 { mask = mask | 8u64 } },
+            "CODEBUILD_BUILD_ARN" => { if values[i].len != 0 { mask = mask | 16u64 } },
+            "TF_BUILD" => { if values[i].len != 0 { mask = mask | 32u64 } },
+            "bamboo_planKey" => { if values[i].len != 0 { mask = mask | 64u64 } },
+            "BITBUCKET_COMMIT" => { if values[i].len != 0 { mask = mask | 128u64 } },
+            "BITRISE_IO" => { if values[i].len != 0 { mask = mask | 256u64 } },
+            "BUDDY_WORKSPACE_ID" => { if values[i].len != 0 { mask = mask | 512u64 } },
+            "BUILDKITE" => { if values[i].len != 0 { mask = mask | 1024u64 } },
+            "CAPAWESOME_CLOUD" => { if values[i].len != 0 { mask = mask | 2048u64 } },
+            "CIRCLECI" => { if values[i].len != 0 { mask = mask | 4096u64 } },
+            "CIRRUS_CI" => { if values[i].len != 0 { mask = mask | 8192u64 } },
+            "CF_PAGES" => { if values[i].len != 0 { mask = mask | 16384u64 } },
+            "WORKERS_CI" => { if values[i].len != 0 { mask = mask | 32768u64 } },
+            "CF_BUILD_ID" => { if values[i].len != 0 { mask = mask | 65536u64 } },
+            "CM_BUILD_ID" => { if values[i].len != 0 { mask = mask | 131072u64 } },
+            "DRONE" => { if values[i].len != 0 { mask = mask | 524288u64 } },
+            "DSARI" => { if values[i].len != 0 { mask = mask | 1048576u64 } },
+            "EARTHLY_CI" => { if values[i].len != 0 { mask = mask | 2097152u64 } },
+            "EAS_BUILD" => { if values[i].len != 0 { mask = mask | 4194304u64 } },
+            "GERRIT_PROJECT" => { if values[i].len != 0 { mask = mask | 8388608u64 } },
+            "GITEA_ACTIONS" => { if values[i].len != 0 { mask = mask | 16777216u64 } },
+            "GITHUB_ACTIONS" => { if values[i].len != 0 { mask = mask | 33554432u64 } },
+            "GITLAB_CI" => { if values[i].len != 0 { mask = mask | 67108864u64 } },
+            "GO_PIPELINE_LABEL" => { if values[i].len != 0 { mask = mask | 134217728u64 } },
+            "BUILDER_OUTPUT" => { if values[i].len != 0 { mask = mask | 268435456u64 } },
+            "HARNESS_BUILD_ID" => { if values[i].len != 0 { mask = mask | 536870912u64 } },
+            "NODE" => { if values[i].len != 0 { mask = mask | 1073741824u64 } },
+            "HUDSON_URL" => { if values[i].len != 0 { mask = mask | 2147483648u64 } },
+            "JENKINS_URL" => { if values[i].len != 0 { mask = mask | 4294967296u64 } },
+            "LAYERCI" => { if values[i].len != 0 { mask = mask | 8589934592u64 } },
+            "MAGNUM" => { if values[i].len != 0 { mask = mask | 17179869184u64 } },
+            "NETLIFY" => { if values[i].len != 0 { mask = mask | 34359738368u64 } },
+            "NEVERCODE" => { if values[i].len != 0 { mask = mask | 68719476736u64 } },
+            "PROW_JOB_ID" => { if values[i].len != 0 { mask = mask | 137438953472u64 } },
+            "RELEASE_BUILD_ID" => { if values[i].len != 0 { mask = mask | 274877906944u64 } },
+            "RENDER" => { if values[i].len != 0 { mask = mask | 549755813888u64 } },
+            "RWX" => { if values[i].len != 0 { mask = mask | 1099511627776u64 } },
+            "SAILCI" => { if values[i].len != 0 { mask = mask | 2199023255552u64 } },
+            "SCREWDRIVER" => { if values[i].len != 0 { mask = mask | 4398046511104u64 } },
+            "SEMAPHORE" => { if values[i].len != 0 { mask = mask | 8796093022208u64 } },
+            "STRIDER" => { if values[i].len != 0 { mask = mask | 35184372088832u64 } },
+            "TASK_ID" => { if values[i].len != 0 { mask = mask | 70368744177664u64 } },
+            "TEAMCITY_VERSION" => { if values[i].len != 0 { mask = mask | 140737488355328u64 } },
+            "TRAVIS" => { if values[i].len != 0 { mask = mask | 281474976710656u64 } },
+            "VELA" => { if values[i].len != 0 { mask = mask | 562949953421312u64 } },
+            "NOW_BUILDER" => { if values[i].len != 0 { mask = mask | 1125899906842624u64 } },
+            "VERCEL" => { if values[i].len != 0 { mask = mask | 1125899906842624u64 } },
+            "APPCENTER_BUILD_ID" => { if values[i].len != 0 { mask = mask | 2251799813685248u64 } },
+            "CI_XCODE_PROJECT" => { if values[i].len != 0 { mask = mask | 9007199254740992u64 } },
+            "XCS" => { if values[i].len != 0 { mask = mask | 18014398509481984u64 } },
+            _ => {},
+        }
+    }
+    while mask != 0 {
+        let bit = mask.trailing_zeros()
+        mask = mask & (mask - 1)
+        match bit {
+            0 => { record(mut info, "AGOLA", "Agola CI", .Some(present(env, "AGOLA_PULL_REQUEST_ID"))) },
+            1 => { record(mut info, "ALPIC", "Alpic", .None) },
+            2 => { record(mut info, "APPCIRCLE", "Appcircle", .Some(differs(env, "AC_GIT_PR", "false"))) },
+            3 => { record(mut info, "APPVEYOR", "AppVeyor", .Some(present(env, "APPVEYOR_PULL_REQUEST_NUMBER"))) },
+            4 => { record(mut info, "CODEBUILD", "AWS CodeBuild", .Some(equals(env, "CODEBUILD_WEBHOOK_EVENT", "PULL_REQUEST_CREATED") || equals(env, "CODEBUILD_WEBHOOK_EVENT", "PULL_REQUEST_UPDATED") || equals(env, "CODEBUILD_WEBHOOK_EVENT", "PULL_REQUEST_REOPENED"))) },
+            5 => { record(mut info, "AZURE_PIPELINES", "Azure Pipelines", .Some(equals(env, "BUILD_REASON", "PullRequest"))) },
+            6 => { record(mut info, "BAMBOO", "Bamboo", .None) },
+            7 => { record(mut info, "BITBUCKET", "Bitbucket Pipelines", .Some(present(env, "BITBUCKET_PR_ID"))) },
+            8 => { record(mut info, "BITRISE", "Bitrise", .Some(present(env, "BITRISE_PULL_REQUEST"))) },
+            9 => { record(mut info, "BUDDY", "Buddy", .Some(present(env, "BUDDY_EXECUTION_PULL_REQUEST_ID"))) },
+            10 => { record(mut info, "BUILDKITE", "Buildkite", .Some(differs(env, "BUILDKITE_PULL_REQUEST", "false"))) },
+            11 => { record(mut info, "CAPAWESOME_CLOUD", "Capawesome Cloud", .None) },
+            12 => { record(mut info, "CIRCLE", "CircleCI", .Some(present(env, "CIRCLE_PULL_REQUEST"))) },
+            13 => { record(mut info, "CIRRUS", "Cirrus CI", .Some(present(env, "CIRRUS_PR"))) },
+            14 => { record(mut info, "CLOUDFLARE_PAGES", "Cloudflare Pages", .None) },
+            15 => { record(mut info, "CLOUDFLARE_WORKERS", "Cloudflare Workers", .None) },
+            16 => { record(mut info, "CODEFRESH", "Codefresh", .Some(present(env, "CF_PULL_REQUEST_NUMBER") || present(env, "CF_PULL_REQUEST_ID"))) },
+            17 => { record(mut info, "CODEMAGIC", "Codemagic", .Some(present(env, "CM_PULL_REQUEST"))) },
+            18 => { if equals(env, "CI_NAME", "codeship") { record(mut info, "CODESHIP", "Codeship", .None) } },
+            19 => { record(mut info, "DRONE", "Drone", .Some(equals(env, "DRONE_BUILD_EVENT", "pull_request"))) },
+            20 => { record(mut info, "DSARI", "dsari", .None) },
+            21 => { record(mut info, "EARTHLY", "Earthly", .None) },
+            22 => { record(mut info, "EAS", "Expo Application Services", .None) },
+            23 => { record(mut info, "GERRIT", "Gerrit", .None) },
+            24 => { record(mut info, "GITEA_ACTIONS", "Gitea Actions", .None) },
+            25 => { record(mut info, "GITHUB_ACTIONS", "GitHub Actions", .Some(equals(env, "GITHUB_EVENT_NAME", "pull_request"))) },
+            26 => { record(mut info, "GITLAB", "GitLab CI", .Some(present(env, "CI_MERGE_REQUEST_ID"))) },
+            27 => { record(mut info, "GOCD", "GoCD", .None) },
+            28 => { record(mut info, "GOOGLE_CLOUD_BUILD", "Google Cloud Build", .None) },
+            29 => { record(mut info, "HARNESS", "Harness CI", .None) },
+            30 => { if contains_value(env, "NODE", "/app/.heroku/node/bin/node") { record(mut info, "HEROKU", "Heroku", .None) } },
+            31 => { record(mut info, "HUDSON", "Hudson", .None) },
+            32 => { if present(env, "JENKINS_URL") && present(env, "BUILD_ID") { record(mut info, "JENKINS", "Jenkins", .Some(present(env, "ghprbPullId") || present(env, "CHANGE_ID"))) } },
+            33 => { record(mut info, "LAYERCI", "LayerCI", .Some(present(env, "LAYERCI_PULL_REQUEST"))) },
+            34 => { record(mut info, "MAGNUM", "Magnum CI", .None) },
+            35 => { record(mut info, "NETLIFY", "Netlify CI", .Some(differs(env, "PULL_REQUEST", "false"))) },
+            36 => { record(mut info, "NEVERCODE", "Nevercode", .Some(differs(env, "NEVERCODE_PULL_REQUEST", "false"))) },
+            37 => { record(mut info, "PROW", "Prow", .None) },
+            38 => { record(mut info, "RELEASEHUB", "ReleaseHub", .None) },
+            39 => { record(mut info, "RENDER", "Render", .Some(equals(env, "IS_PULL_REQUEST", "true"))) },
+            40 => { record(mut info, "RWX", "RWX", .None) },
+            41 => { record(mut info, "SAIL", "Sail CI", .Some(present(env, "SAIL_PULL_REQUEST_NUMBER"))) },
+            42 => { record(mut info, "SCREWDRIVER", "Screwdriver", .Some(differs(env, "SD_PULL_REQUEST", "false"))) },
+            43 => { record(mut info, "SEMAPHORE", "Semaphore", .Some(present(env, "PULL_REQUEST_NUMBER"))) },
+            44 => { if equals(env, "CI_NAME", "sourcehut") { record(mut info, "SOURCEHUT", "Sourcehut", .None) } },
+            45 => { record(mut info, "STRIDER", "Strider CD", .None) },
+            46 => { if present(env, "TASK_ID") && present(env, "RUN_ID") { record(mut info, "TASKCLUSTER", "TaskCluster", .None) } },
+            47 => { record(mut info, "TEAMCITY", "TeamCity", .None) },
+            48 => { record(mut info, "TRAVIS", "Travis CI", .Some(differs(env, "TRAVIS_PULL_REQUEST", "false"))) },
+            49 => { record(mut info, "VELA", "Vela", .Some(equals(env, "VELA_PULL_REQUEST", "1"))) },
+            50 => { if present(env, "NOW_BUILDER") || present(env, "VERCEL") { record(mut info, "VERCEL", "Vercel", .Some(present(env, "VERCEL_GIT_PULL_REQUEST_ID"))) } },
+            51 => { record(mut info, "APPCENTER", "Visual Studio App Center", .None) },
+            52 => { if equals(env, "CI", "woodpecker") { record(mut info, "WOODPECKER", "Woodpecker", .Some(equals(env, "CI_BUILD_EVENT", "pull_request"))) } },
+            53 => { record(mut info, "XCODE_CLOUD", "Xcode Cloud", .Some(present(env, "CI_PULL_REQUEST_NUMBER"))) },
+            54 => { record(mut info, "XCODE_SERVER", "Xcode Server", .None) },
+            _ => {},
+        }
     }
 }
 
