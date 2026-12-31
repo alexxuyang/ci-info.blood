@@ -6,7 +6,9 @@
 
 Detect continuous integration and pull request builds in pure Blood. The package and namespace are `ci_info`. No subprocesses, Git commands, network requests or runtime dependencies.
 
-Version 0.1.0 follows the 55 provider rules in [ci-info 4.5.0](https://www.npmjs.com/package/ci-info/v/4.5.0). Of these, 29 include PR detection. Tested with Blood 0.0.25 on macOS arm64.
+Version 0.1.0 follows the 55 provider rules in [ci-info 4.5.0](https://www.npmjs.com/package/ci-info/v/4.5.0). Of these, 29 include PR detection. Tested with Blood 0.0.28 on macOS arm64.
+
+Cross-platform CI and weekly benchmarks use Blood 0.0.28. Select `compare_025` when running Benchmark manually to compare with 0.0.25 on the same Linux x64 runner.
 
 ## Quick start
 
